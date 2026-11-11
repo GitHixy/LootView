@@ -62,6 +62,7 @@ public sealed class Plugin : IDalamudPlugin
     // Windows
     public LootWindow LootWindow { get; private set; }
     public LootTicker LootTicker { get; private set; }
+    public LootJarOverlay LootJarOverlay { get; private set; }
     public ConfigWindow ConfigWindow { get; private set; }
     public StatisticsWindow StatisticsWindow { get; private set; }
     public LootTableWindow LootTableWindow { get; private set; }
@@ -111,6 +112,7 @@ public sealed class Plugin : IDalamudPlugin
             LootTableWindow = new LootTableWindow(this);
             RollWindow = new RollWindow(this);
             LootTicker = new LootTicker(this);
+            LootJarOverlay = new LootJarOverlay(this);
             ChangelogWindow = new ChangelogWindow(this);
 
             // Register commands
@@ -239,6 +241,7 @@ public sealed class Plugin : IDalamudPlugin
             LootTableWindow?.Draw();
             RollWindow?.Draw();
             LootTicker?.Draw();
+            LootJarOverlay?.Draw();
             ChangelogWindow?.Draw();
         }
         catch (Exception ex)

@@ -155,6 +155,15 @@ public sealed class LootJar
 
     public bool IsEmpty => tokens.Count == 0 && layers.Count == 0;
 
+    /// <summary>When something last went into the jar or it was emptied.</summary>
+    public DateTime LastChange { get; private set; } = DateTime.MinValue;
+
+    /// <summary>Whether anything is still moving: a fall, a merge, a throw or a pour.</summary>
+    public bool IsBusy => grains.Count > 0 || drops.Count > 0 || grabbed != null || emptying >= 0 || preview.Count > 0;
+
+    /// <summary>The frame the jar was last simulated, so drawing it twice never runs time twice.</summary>
+    private int simulatedFrame = -1;
+
     /// <summary>Whether the jar was drawn on the last frame.</summary>
     private bool IsVisible => ImGui.GetFrameCount() - lastFrame <= 1;
 
@@ -162,19 +171,99 @@ public sealed class LootJar
     // FILLING
     // ============================================================================
 
-    /// <summary>Fills the jar with what the tracker already holds, settled rather than falling in.</summary>
+    /// <summary>
+    /// The loot-list entries the jar holds, by id. The jar mirrors the loot window's list: what
+    /// leaves the list (cleared, aged out, filtered away) leaves the jar too. Preview drops aren't
+    /// in here, so they stay until the jar is emptied.
+    /// </summary>
+    private readonly Dictionary<Guid, LootItem> contents = new();
+
+    private const float SyncSeconds = 0.5f;
+    private float syncClock = SyncSeconds;
+
+    /// <summary>Fills the jar with what the list already holds, settled rather than falling in.</summary>
     public void Seed(IEnumerable<LootItem> items)
     {
-        foreach (var item in items.OrderBy(i => i.Timestamp))
-            Add(item, false);
+        foreach (var item in items.Where(i => i.IsOwnLoot).OrderBy(i => i.Timestamp))
+            Put(item, false, true);
         snapSand = true;
     }
 
-    /// <summary>Drops one of your items into the jar. Party members' loot stays in the list.</summary>
-    public void Add(LootItem item, bool animate = true)
+    /// <summary>
+    /// Drops one of your items into the jar, if the loot window lists it: party members' loot and
+    /// anything the list's filters hide stay out, so the jar always matches the list.
+    /// </summary>
+    public void Add(LootItem item)
+    {
+        if (!item.IsOwnLoot || !plugin.LootTracker.GetFilteredLoot().Any(i => i.Id == item.Id)) return;
+        Put(item, true, true);
+    }
+
+    /// <summary>
+    /// Brings the jar in line with the loot list: entries that left the list are taken out, and
+    /// any the jar missed (a filter loosened, say) are put in without a fall.
+    /// </summary>
+    private void Sync(float dt)
+    {
+        syncClock += dt;
+        if (syncClock < SyncSeconds) return;
+        syncClock = 0;
+
+        var listed = plugin.LootTracker.GetFilteredLoot().Where(i => i.IsOwnLoot).ToList();
+
+        // The list was cleared: pour the jar out rather than plucking tokens one by one.
+        if (listed.Count == 0)
+        {
+            if (contents.Count > 0) Empty();
+            return;
+        }
+
+        var ids = listed.Select(i => i.Id).ToHashSet();
+        foreach (var gone in contents.Values.Where(i => !ids.Contains(i.Id)).ToList())
+            Take(gone);
+
+        foreach (var item in listed.Where(i => !contents.ContainsKey(i.Id)).OrderBy(i => i.Timestamp))
+            Put(item, false, true);
+    }
+
+    /// <summary>Takes one list entry back out of the jar.</summary>
+    private void Take(LootItem item)
+    {
+        contents.Remove(item.Id);
+        dropCount = Math.Max(dropCount - 1, 0);
+
+        if (Sand(item.ItemId) is { } sand)
+        {
+            if (!layerByKey.TryGetValue(sand.Key, out var layer)) return;
+            layer.Amount -= item.Quantity;
+            layer.Landed = Math.Clamp(layer.Landed - item.Quantity, 0, Math.Max(layer.Amount, 0));
+            if (layer.Parts.TryGetValue(item.ItemId, out var part))
+            {
+                if (part - item.Quantity > 0) layer.Parts[item.ItemId] = part - item.Quantity;
+                else layer.Parts.Remove(item.ItemId);
+            }
+
+            if (layer.Amount <= 0)
+            {
+                layers.Remove(layer);
+                layerByKey.Remove(layer.Key);
+                grains.RemoveAll(g => g.Layer == layer);
+            }
+            return;
+        }
+
+        if (!tokenByKey.TryGetValue((item.ItemId, item.IsHQ), out var token)) return;
+        token.Drops--;
+        token.Quantity = Math.Max(token.Quantity - item.Quantity, 0);
+        if (token.Drops <= 0)
+            RemoveTokens(t => t == token);
+    }
+
+    private void Put(LootItem item, bool animate, bool track)
     {
         if (item.ItemId == 0 || item.Quantity == 0 || !item.IsOwnLoot) return;
         if (plugin.ConfigService.Configuration.BlacklistedItemIds?.Contains(item.ItemId) ?? false) return;
+        if (track && !contents.TryAdd(item.Id, item)) return;
 
         // Anything arriving while the jar pours out lands in the next one.
         if (emptying >= 0) FinishEmptying();
@@ -184,6 +273,7 @@ public sealed class LootJar
         animate &= IsVisible;
 
         dropCount++;
+        if (animate) LastChange = DateTime.Now;
 
         if (Sand(item.ItemId) is { } sand)
         {
@@ -335,6 +425,7 @@ public sealed class LootJar
     {
         preview.Clear();
         previewClock = 0;
+        LastChange = DateTime.Now;
 
         var sheet = Plugin.DataManager.GetExcelSheet<Item>();
         var picks = new List<Item>();
@@ -388,14 +479,19 @@ public sealed class LootJar
         {
             var item = preview.Dequeue().Item;
             item.Timestamp = DateTime.Now;
-            Add(item);
+            Put(item, true, false);
         }
     }
 
     /// <summary>Pours the jar out. The contents fly out of the mouth and the sand drains away.</summary>
     public void Empty()
     {
-        if (IsEmpty) return;
+        if (IsEmpty)
+        {
+            FinishEmptying();
+            return;
+        }
+        LastChange = DateTime.Now;
 
         if (!IsVisible)
         {
@@ -418,6 +514,7 @@ public sealed class LootJar
         layerByKey.Clear();
         grains.Clear();
         drops.Clear();
+        contents.Clear();
         sandHeight = 0;
         dropCount = 0;
     }
@@ -455,6 +552,7 @@ public sealed class LootJar
         }
 
         UpdatePreview(dt);
+        if (emptying < 0) Sync(dt);
         UpdateSand(dt);
         UpdateRadii(dt);
 
@@ -792,7 +890,9 @@ public sealed class LootJar
         var top = origin.Y + Math.Max((avail.Y - captionH - jarH) * 0.5f, 0f);
         var body = new Vector2(origin.X + (avail.X - unitPx) * 0.5f, top + (-NeckTop + 0.06f) * unitPx);
 
-        var dt = Math.Clamp(ImGui.GetIO().DeltaTime, 0f, 0.05f);
+        var frame = ImGui.GetFrameCount();
+        var dt = frame == simulatedFrame ? 0f : Math.Clamp(ImGui.GetIO().DeltaTime, 0f, 0.05f);
+        simulatedFrame = frame;
         var inertia = FeelMovement(body / unitPx, dt);
 
         var hitMin = new Vector2(body.X - Theme.Px(6f), top);

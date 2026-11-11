@@ -98,6 +98,12 @@ public class Configuration
     // Loot jar
     /// <summary>Show your drops falling into a glass jar instead of the list.</summary>
     public bool LootJarView { get; set; } = false;
+    /// <summary>Keep the jar on screen by itself, outside the loot window.</summary>
+    public bool JarAlone { get; set; } = false;
+    /// <summary>How visible the standalone jar stays while nothing is happening, from 0 to 1.</summary>
+    public float JarAloneIdleOpacity { get; set; } = 0.3f;
+    /// <summary>Pins the standalone jar so it can't be moved or resized by accident.</summary>
+    public bool JarAloneLocked { get; set; } = false;
 
     // Ticker
     /// <summary>While the loot window is closed, show each drop on a slim strip that fades out.</summary>

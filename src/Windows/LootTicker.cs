@@ -379,8 +379,12 @@ public sealed class LootTicker : IDisposable
                 ItemTooltip.MarketRow(plugin, item.ItemId, item.IsHQ);
                 Theme.IconText(item.IsOwnLoot ? FontAwesomeIcon.Star : FontAwesomeIcon.User,
                     item.IsOwnLoot ? "You obtained this" : item.PlayerName, item.IsOwnLoot ? Theme.Good : Theme.Text);
-            }, "Drag to move the ticker · right-click for more", unlock);
+            }, "Drag to move · Ctrl+click to dismiss · right-click for more", unlock);
         }
+
+        // Ctrl+click dismisses a row you've already seen; a plain click stays free for dragging.
+        if (ImGui.IsItemClicked(ImGuiMouseButton.Left) && ImGui.GetIO().KeyCtrl)
+            row.Leaving = true;
 
         if (ImGui.IsItemClicked(ImGuiMouseButton.Right))
             ImGui.OpenPopup($"##tickerctx{item.Id}");
@@ -390,6 +394,13 @@ public sealed class LootTicker : IDisposable
         {
             Theme.SetFontScale(1f);
             ImGui.TextColored(rarity, name);
+            ImGui.Separator();
+
+            Theme.Icon(FontAwesomeIcon.Times, Theme.TextMuted);
+            ImGui.SameLine(0, Theme.Px(8));
+            if (ImGui.MenuItem("Dismiss", "Ctrl+click"))
+                row.Leaving = true;
+
             ImGui.Separator();
             ItemActions.DrawMenuItems(item.ItemId, name, plugin.MarketPriceService.IsMarketable(item.ItemId));
         }
@@ -423,7 +434,8 @@ public sealed class LootTicker : IDisposable
         var gap = Theme.Px(4f);
         var y = at.Y + (ControlsHeight - button) * 0.5f;
         var expand = !plugin.LootWindow.IsOpen;
-        var count = expand ? 2 : 1;
+        var clear = rows.Any(r => !r.Leaving);
+        var count = 1 + (expand ? 1 : 0) + (clear ? 1 : 0);
         var x = onRight ? at.X + Width - button * count - gap * (count - 1) : at.X;
 
         using var spacing = ImRaii.PushStyle(ImGuiStyleVar.ItemSpacing, new Vector2(gap, gap));
@@ -435,6 +447,17 @@ public sealed class LootTicker : IDisposable
                 plugin.LootWindow.IsOpen = true;
                 Config.IsVisible = true;
                 plugin.ConfigService.Save();
+            }
+
+            ImGui.SameLine();
+        }
+
+        if (clear)
+        {
+            if (Theme.IconButton("##TickerClear", FontAwesomeIcon.Broom, "Dismiss every drop on the ticker\nCtrl+click a drop to dismiss just that one", Theme.Crystal, false, size))
+            {
+                foreach (var row in rows)
+                    row.Leaving = true;
             }
 
             ImGui.SameLine();

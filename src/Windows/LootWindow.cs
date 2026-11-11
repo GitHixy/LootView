@@ -50,6 +50,12 @@ public class LootWindow : Window
     private readonly CurrencyDrawer currencyDrawer;
     private readonly LootJar jar;
 
+    /// <summary>The one jar, shared with the standalone jar so both show the same contents.</summary>
+    public LootJar Jar => jar;
+
+    /// <summary>Whether the window is showing the jar right now, which the standalone jar gives way to.</summary>
+    public bool ShowsJar => IsOpen && Plugin.ClientState.IsLoggedIn && plugin.ConfigService.Configuration.LootJarView;
+
     /// <summary>Where the window was drawn this frame, for the currency drawer to attach to.</summary>
     private Vector2 windowPos;
     private Vector2 windowSize;

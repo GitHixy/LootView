@@ -28,6 +28,19 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("1.6.5", "A jar of its own, and a tidier ticker",
+        [
+            new(NoteKind.Added, "The loot jar can now live on its own, without the loot window around it: turn on Jar on its "
+                                + "own in Settings → General. Just the glass, no frame: put it anywhere, resize it from its "
+                                + "edges and lock it in place. It fades back while nothing is happening and comes forward when "
+                                + "something drops in, and how far it fades is up to you."),
+            new(NoteKind.Fixed, "The loot jar now holds exactly what the loot window lists: clearing the list pours it out, "
+                                + "and drops that leave the list, by age, by the list's length or by its filters, leave the "
+                                + "jar too. Before, it kept everything since the plugin loaded."),
+            new(NoteKind.Added, "Ticker: Ctrl+click a drop to dismiss it, or pick Dismiss from its right-click menu. "
+                                + "A broom button next to the ticker's controls clears every drop at once."),
+        ]),
+
         new("1.6.4", "Dice reveal, a ticker and a loot jar",
         [
             new(NoteKind.Added, "Ticker: minimise the loot window and new drops slide in on a slim strip instead, then fade "

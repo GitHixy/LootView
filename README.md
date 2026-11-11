@@ -10,7 +10,7 @@ A loot tracker for Final Fantasy XIV, built on [Dalamud](https://github.com/goat
 
 [![License](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 ![Dalamud API](https://img.shields.io/badge/Dalamud%20API-15-6FB8E0)
-![Version](https://img.shields.io/badge/version-1.6.3-D6B068)
+![Version](https://img.shields.io/badge/version-1.6.5-D6B068)
 
 ---
 
@@ -40,6 +40,16 @@ Turn it off in **Settings → General → Market prices** if you'd rather the pl
 ### Currencies
 
 The coin button in the toolbar slides out a drawer beside the loot window, on the left or right as you prefer, listing every currency you hold: gil, tomestones, crafters' and gatherers' scrips, Grand Company seals, MGP, PvP marks, tribal currencies and the rest. Each one shows its cap, turning amber as you near it and red once you're there, and the weekly-limited tomestone carries a bar for the week's progress. Gains flash as they come in, and the button lights up when one lands while the drawer is closed. Currencies are read straight from the game, so new ones appear without an update.
+
+### Ticker
+
+Minimise the loot window with the arrows button in its toolbar and new drops slide in on a slim strip instead, stay a few seconds and fade out. Drag it anywhere: low on the screen new drops come in at the bottom, high up at the top, and it hugs the nearer side. Repeat drops add up on one row and hovering pauses it. Ctrl+click a drop (or right-click → Dismiss) to clear it early, or use the broom next to its controls to clear them all. It can also run beside the open loot window.
+
+### Loot jar
+
+A second view for the loot window, where your drops fall into a glass jar. Each item is a token with its icon, a repeat drop merges into the one already there, and currencies and crystals settle as sand, one labelled layer each. Grab a token to toss it around, or move the window to slosh the jar. The jar always holds what the loot list shows, so clearing the list pours it out.
+
+Turn on **Jar on its own** in **Settings → General** to keep just the jar on screen, without the loot window around it: move it, resize it from its edges and lock it in place. It fades back while nothing is happening and comes forward when something drops in.
 
 ### Player commendations
 
@@ -129,7 +139,7 @@ Settings are grouped into sections down the left of the window.
 
 | Section | What's in it |
 | --- | --- |
-| **General** | Open on login, open when a duty starts, show only your loot, how many items the list keeps (10–200), currency drawer and the side it opens on, server info bar button, market price estimates |
+| **General** | Open on login, open when a duty starts, show only your loot, how many items the list keeps (10–200), currency drawer and the side it opens on, loot jar and jar on its own, ticker, server info bar button, market price estimates |
 | **Tracking** | Track party loot, show the Need/Greed roll window, how long results stay on screen, Need/Greed/Pass buttons, hide the game's Need/Greed window |
 | **Appearance** | Lock position and size, loot window scale (60–140%), background opacity |
 | **Effects** | Item tooltips, marks on collectibles you already have, particle effects and their intensity, commendation banner and its size |
@@ -173,6 +183,10 @@ changing it, so the two files stay in step.
 ## Release notes
 
 The plugin shows what's new the first time you log in after an update, and you can reopen it any time from **Settings → About → What's new**.
+
+**1.6.5** lets the loot jar live on its own, just the glass and no frame, fading back while nothing drops in. The jar now always matches the loot list, and drops on the ticker can be dismissed with Ctrl+click or all at once.
+
+**1.6.4** reveals roll results with dice that count up together, chimes when an item goes to someone else, reorders the roll window around what still needs your choice, and adds the ticker and the loot jar.
 
 **1.6.3** fixes overlapping text in the roll panel and other windows when Dalamud's UI scale is set above 100%, adds a preview of the roll panel to the settings, and moves routine log lines to Debug.
 

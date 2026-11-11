@@ -245,6 +245,51 @@ public class ConfigWindow : Window
         ImGui.AlignTextToFramePadding();
         ImGui.TextColored(Theme.TextFaint, "Pours sample drops into the jar. Nothing is added to your loot.");
 
+        ImGui.Dummy(new Vector2(0, Theme.Px(4)));
+        var jarAlone = config.JarAlone;
+        if (Theme.ToggleRow("Jar on its own", ref jarAlone,
+                "Keeps the jar on screen by itself, just the glass, without the loot window around it. Drag the space around it "
+                + "to move it and its edges to resize it. It holds what the loot window lists, so clearing the list empties it. "
+                + "It fades back while nothing is happening and comes forward when something drops in. "
+                + "While the loot window shows the jar, it steps aside."))
+        {
+            config.JarAlone = jarAlone;
+            configService.Save();
+        }
+
+        if (config.JarAlone)
+        {
+            ImGui.Dummy(new Vector2(0, Theme.Px(4)));
+            ImGui.Indent(Theme.Px(10));
+
+            ImGui.AlignTextToFramePadding();
+            ImGui.TextColored(Theme.Text, "When idle, fade to");
+            ImGui.SameLine(0, Theme.Px(14));
+            var opacity = (int)MathF.Round(config.JarAloneIdleOpacity * 100f);
+            if (Theme.SliderInt("##JarAloneOpacity", ref opacity, 0, 100, 140f))
+            {
+                config.JarAloneIdleOpacity = opacity / 100f;
+                configService.Save();
+            }
+            ImGui.SameLine(0, Theme.Px(8));
+            ImGui.AlignTextToFramePadding();
+            ImGui.TextColored(Theme.TextMuted, "% visible");
+
+            ImGui.Dummy(new Vector2(0, Theme.Px(2)));
+            var jarLocked = config.JarAloneLocked;
+            if (Theme.ToggleRow("Lock the jar in place", ref jarLocked,
+                    "Pins the jar where it is, so grabbing a token never drags or resizes it by mistake."))
+            {
+                config.JarAloneLocked = jarLocked;
+                configService.Save();
+            }
+
+            ImGui.Dummy(new Vector2(0, Theme.Px(2)));
+            if (Theme.GhostButton("Preview jar on its own", Theme.Px(new Vector2(190, 28))))
+                plugin.LootJarOverlay.Preview();
+            ImGui.Unindent(Theme.Px(10));
+        }
+
         ImGui.Dummy(new Vector2(0, Theme.Px(8)));
         var showTicker = config.ShowTicker;
         if (Theme.ToggleRow("Ticker", ref showTicker,
