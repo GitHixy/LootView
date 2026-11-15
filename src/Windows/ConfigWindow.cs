@@ -205,7 +205,8 @@ public class ConfigWindow : Window
         var showCurrencies = config.ShowCurrencyPanel;
         if (Theme.ToggleRow("Currency drawer", ref showCurrencies,
                 "A drawer that slides out beside the loot window, with every currency you hold, from gil and tomestones "
-                + "to scrips and seals, its cap and weekly limit. Open and close it with the coin button in the toolbar."))
+                + "to scrips and seals, its cap and weekly limit. Open and close it with the coin button in the toolbar. "
+                + "It can also stand on its own, away from the loot window."))
         {
             config.ShowCurrencyPanel = showCurrencies;
             configService.Save();
@@ -215,15 +216,83 @@ public class ConfigWindow : Window
         {
             ImGui.Dummy(new Vector2(0, Theme.Px(4)));
             ImGui.Indent(Theme.Px(10));
-            ImGui.AlignTextToFramePadding();
-            ImGui.TextColored(Theme.Text, "Slides out on the");
-            ImGui.SameLine(0, Theme.Px(14));
 
-            var side = config.CurrencyPanelOnLeft ? 0 : 1;
-            if (Theme.SegmentedControl("##CurrencySide", ref side, "Left", "Right"))
+            var currencyAlone = config.CurrencyAlone;
+            if (Theme.ToggleRow("Currencies on their own", ref currencyAlone,
+                    "Shows the currencies in a small window of their own instead of a drawer on the loot window, so they "
+                    + "stay on screen even with the loot window closed. Drag its header to move it and its edges to resize it. "
+                    + "Show and hide it with the coin button in the toolbar or /lv currencies."))
             {
-                config.CurrencyPanelOnLeft = side == 0;
+                config.CurrencyAlone = currencyAlone;
+                // Turning it on should show it straight away, wherever the drawer was.
+                if (currencyAlone)
+                    config.CurrencyPanelOpen = true;
                 configService.Save();
+            }
+
+            ImGui.Dummy(new Vector2(0, Theme.Px(2)));
+            if (config.CurrencyAlone)
+            {
+                ImGui.AlignTextToFramePadding();
+                ImGui.TextColored(Theme.Text, "Background opacity");
+                ImGui.SameLine(0, Theme.Px(14));
+                var opacity = (int)MathF.Round(config.CurrencyAloneOpacity * 100f);
+                if (Theme.SliderInt("##CurrencyAloneOpacity", ref opacity, 0, 100, 140f))
+                {
+                    config.CurrencyAloneOpacity = opacity / 100f;
+                    configService.Save();
+                }
+                ImGui.SameLine(0, Theme.Px(8));
+                ImGui.AlignTextToFramePadding();
+                ImGui.TextColored(Theme.TextMuted, "%");
+
+                ImGui.Dummy(new Vector2(0, Theme.Px(2)));
+                var currencyLocked = config.CurrencyAloneLocked;
+                if (Theme.ToggleRow("Lock the currency panel in place", ref currencyLocked,
+                        "Pins the panel where it is, so it can't be dragged or resized by mistake."))
+                {
+                    config.CurrencyAloneLocked = currencyLocked;
+                    configService.Save();
+                }
+
+                if (!config.CurrencyPanelOpen)
+                {
+                    ImGui.Dummy(new Vector2(0, Theme.Px(2)));
+                    if (Theme.GhostButton("Show the currency panel", Theme.Px(new Vector2(200, 28))))
+                    {
+                        config.CurrencyPanelOpen = true;
+                        configService.Save();
+                    }
+                }
+            }
+            else
+            {
+                ImGui.AlignTextToFramePadding();
+                ImGui.TextColored(Theme.Text, "Slides out on the");
+                ImGui.SameLine(0, Theme.Px(14));
+
+                var side = config.CurrencyPanelOnLeft ? 0 : 1;
+                if (Theme.SegmentedControl("##CurrencySide", ref side, "Left", "Right"))
+                {
+                    config.CurrencyPanelOnLeft = side == 0;
+                    configService.Save();
+                }
+            }
+
+            ImGui.Dummy(new Vector2(0, Theme.Px(2)));
+            ImGui.TextColored(Theme.TextFaint, "Drag a currency up or down to reorder it; right-click it to hide it.");
+
+            var hiddenCount = config.HiddenCurrencies.Count;
+            var hasOrder = config.CurrencyOrder.Count > 0;
+            if (hiddenCount > 0 || hasOrder)
+            {
+                ImGui.Dummy(new Vector2(0, Theme.Px(2)));
+                if (hiddenCount > 0 && Theme.GhostButton($"Show hidden currencies ({hiddenCount})", Theme.Px(new Vector2(230, 28))))
+                    plugin.LootWindow.Currencies.ShowHidden();
+                if (hiddenCount > 0 && hasOrder)
+                    ImGui.SameLine(0, Theme.Px(10));
+                if (hasOrder && Theme.GhostButton("Reset order", Theme.Px(new Vector2(130, 28))))
+                    plugin.LootWindow.Currencies.ResetOrder();
             }
             ImGui.Unindent(Theme.Px(10));
         }

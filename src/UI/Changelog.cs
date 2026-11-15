@@ -28,6 +28,17 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("1.6.6", "Currencies on their own",
+        [
+            new(NoteKind.Added, "The currencies can now have a window of their own: turn on Currencies on their own in "
+                                + "Settings → General. It's a small currency HUD that stays on screen even with the loot "
+                                + "window closed: move it, resize it from its edges, lock it in place and choose how "
+                                + "see-through its background is. Show or hide it with the coin button or /lv currencies."),
+            new(NoteKind.Added, "Put your currencies in your own order: drag one up or down, or right-click it and move it. "
+                                + "Right-click a currency to hide it too; hidden ones come back from the same menu or from "
+                                + "Settings, and Reset order goes back to the game's order. Works in the drawer as well."),
+        ]),
+
         new("1.6.5", "A jar of its own, and a tidier ticker",
         [
             new(NoteKind.Added, "The loot jar can now live on its own, without the loot window around it: turn on Jar on its "

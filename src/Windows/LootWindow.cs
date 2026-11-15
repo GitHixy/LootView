@@ -53,6 +53,9 @@ public class LootWindow : Window
     /// <summary>The one jar, shared with the standalone jar so both show the same contents.</summary>
     public LootJar Jar => jar;
 
+    /// <summary>The one currency list, shared with the standalone currency panel.</summary>
+    public CurrencyDrawer Currencies => currencyDrawer;
+
     /// <summary>Whether the window is showing the jar right now, which the standalone jar gives way to.</summary>
     public bool ShowsJar => IsOpen && Plugin.ClientState.IsLoggedIn && plugin.ConfigService.Configuration.LootJarView;
 
@@ -322,7 +325,9 @@ public class LootWindow : Window
                 var drawerOpen = config.CurrencyPanelOpen;
                 var buttonMin = ImGui.GetCursorScreenPos();
                 if (Theme.IconButton("##Currencies", FontAwesomeIcon.Coins,
-                        drawerOpen ? "Hide currencies" : "Show currencies", Theme.Gold, drawerOpen, buttonSize))
+                        config.CurrencyAlone
+                            ? drawerOpen ? "Hide the currency panel" : "Show the currency panel"
+                            : drawerOpen ? "Hide currencies" : "Show currencies", Theme.Gold, drawerOpen, buttonSize))
                 {
                     config.CurrencyPanelOpen = !drawerOpen;
                     plugin.ConfigService.Save();

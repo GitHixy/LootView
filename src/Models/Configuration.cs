@@ -94,6 +94,16 @@ public class Configuration
     public bool CurrencyPanelOpen { get; set; } = false;
     /// <summary>Which side of the loot window the currency drawer slides out of.</summary>
     public bool CurrencyPanelOnLeft { get; set; } = false;
+    /// <summary>Show the currencies in a window of their own instead of a drawer on the loot window.</summary>
+    public bool CurrencyAlone { get; set; } = false;
+    /// <summary>Pins the standalone currency panel so it can't be moved or resized by accident.</summary>
+    public bool CurrencyAloneLocked { get; set; } = false;
+    /// <summary>Background opacity of the standalone currency panel, from 0 to 1.</summary>
+    public float CurrencyAloneOpacity { get; set; } = 0.6f;
+    /// <summary>The order the player arranged the currencies in, by item id. Ones not listed follow in the game's order.</summary>
+    public List<uint> CurrencyOrder { get; set; } = new();
+    /// <summary>Currencies the player chose not to show, by item id.</summary>
+    public List<uint> HiddenCurrencies { get; set; } = new();
 
     // Loot jar
     /// <summary>Show your drops falling into a glass jar instead of the list.</summary>

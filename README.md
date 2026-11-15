@@ -10,7 +10,7 @@ A loot tracker for Final Fantasy XIV, built on [Dalamud](https://github.com/goat
 
 [![License](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 ![Dalamud API](https://img.shields.io/badge/Dalamud%20API-15-6FB8E0)
-![Version](https://img.shields.io/badge/version-1.6.5-D6B068)
+![Version](https://img.shields.io/badge/version-1.6.6-D6B068)
 
 ---
 
@@ -40,6 +40,8 @@ Turn it off in **Settings → General → Market prices** if you'd rather the pl
 ### Currencies
 
 The coin button in the toolbar slides out a drawer beside the loot window, on the left or right as you prefer, listing every currency you hold: gil, tomestones, crafters' and gatherers' scrips, Grand Company seals, MGP, PvP marks, tribal currencies and the rest. Each one shows its cap, turning amber as you near it and red once you're there, and the weekly-limited tomestone carries a bar for the week's progress. Gains flash as they come in, and the button lights up when one lands while the drawer is closed. Currencies are read straight from the game, so new ones appear without an update.
+
+Turn on **Currencies on their own** in **Settings → General** to give the currencies a small window of their own instead, a currency HUD that stays on screen even with the loot window closed: move it, resize it from its edges, lock it in place and set how see-through its background is. Show or hide it with the coin button or `/lv currencies`. In the drawer and on its own, drag a currency up or down to put them in your own order, or right-click one to hide it.
 
 ### Ticker
 
@@ -113,6 +115,7 @@ Right-click any row in the loot list to stop tracking that item. Blacklisted ite
 | --- | --- |
 | `/lv` | Toggle the loot overlay |
 | `/lv config` | Open the settings window |
+| `/lv currencies` | Show or hide the currencies |
 
 You can also toggle the overlay from the server info bar, next to the server name.
 
@@ -139,7 +142,7 @@ Settings are grouped into sections down the left of the window.
 
 | Section | What's in it |
 | --- | --- |
-| **General** | Open on login, open when a duty starts, show only your loot, how many items the list keeps (10–200), currency drawer and the side it opens on, loot jar and jar on its own, ticker, server info bar button, market price estimates |
+| **General** | Open on login, open when a duty starts, show only your loot, how many items the list keeps (10–200), currency drawer, the side it opens on or currencies on their own, loot jar and jar on its own, ticker, server info bar button, market price estimates |
 | **Tracking** | Track party loot, show the Need/Greed roll window, how long results stay on screen, Need/Greed/Pass buttons, hide the game's Need/Greed window |
 | **Appearance** | Lock position and size, loot window scale (60–140%), background opacity |
 | **Effects** | Item tooltips, marks on collectibles you already have, particle effects and their intensity, commendation banner and its size |
@@ -183,6 +186,8 @@ changing it, so the two files stay in step.
 ## Release notes
 
 The plugin shows what's new the first time you log in after an update, and you can reopen it any time from **Settings → About → What's new**.
+
+**1.6.6** lets the currencies stand on their own as a small HUD you can move, resize, lock and make see-through, and lets you reorder and hide currencies.
 
 **1.6.5** lets the loot jar live on its own, just the glass and no frame, fading back while nothing drops in. The jar now always matches the loot list, and drops on the ticker can be dismissed with Ctrl+click or all at once.
 

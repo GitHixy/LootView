@@ -63,6 +63,7 @@ public sealed class Plugin : IDalamudPlugin
     public LootWindow LootWindow { get; private set; }
     public LootTicker LootTicker { get; private set; }
     public LootJarOverlay LootJarOverlay { get; private set; }
+    public CurrencyOverlay CurrencyOverlay { get; private set; }
     public ConfigWindow ConfigWindow { get; private set; }
     public StatisticsWindow StatisticsWindow { get; private set; }
     public LootTableWindow LootTableWindow { get; private set; }
@@ -113,12 +114,13 @@ public sealed class Plugin : IDalamudPlugin
             RollWindow = new RollWindow(this);
             LootTicker = new LootTicker(this);
             LootJarOverlay = new LootJarOverlay(this);
+            CurrencyOverlay = new CurrencyOverlay(this);
             ChangelogWindow = new ChangelogWindow(this);
 
             // Register commands
             CommandManager.AddHandler(CommandAlt, new CommandInfo(OnCommand)
             {
-                HelpMessage = "Toggle LootView window\n→ /lv config - Open settings"
+                HelpMessage = "Toggle LootView window\n→ /lv config - Open settings\n→ /lv currencies - Show or hide the currencies"
             });
 
             // Register windows with plugin interface
@@ -218,6 +220,13 @@ public sealed class Plugin : IDalamudPlugin
             {
                 OpenConfigUi();
             }
+            else if (arguments is "currencies" or "currency")
+            {
+                var config = ConfigService.Configuration;
+                config.ShowCurrencyPanel = true;
+                config.CurrencyPanelOpen = !config.CurrencyPanelOpen;
+                ConfigService.Save();
+            }
             else
             {
                 ToggleMainWindow();
@@ -242,6 +251,7 @@ public sealed class Plugin : IDalamudPlugin
             RollWindow?.Draw();
             LootTicker?.Draw();
             LootJarOverlay?.Draw();
+            CurrencyOverlay?.Draw();
             ChangelogWindow?.Draw();
         }
         catch (Exception ex)
