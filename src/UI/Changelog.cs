@@ -28,6 +28,16 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("1.6.7", "Priority items in the roll window",
+        [
+            new(NoteKind.Added, "Choose which kinds of item come first in the roll window: mounts, orchestrion rolls, minions, "
+                                + "Triple Triad cards, barding, emotes and hairstyles, fashion accessories, framer's kits or gear. "
+                                + "Add them in Settings → Tracking → Priority items and drag them into your order. Items you "
+                                + "still have to choose on always stay above the results; the priority sorts within each group."),
+            new(NoteKind.Improved, "The roll window preview now includes a mount, so you can see your priority list at work "
+                                   + "without entering a duty."),
+        ]),
+
         new("1.6.6", "Currencies on their own",
         [
             new(NoteKind.Added, "The currencies can now have a window of their own: turn on Currencies on their own in "

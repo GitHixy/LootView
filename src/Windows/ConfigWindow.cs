@@ -598,6 +598,9 @@ public class ConfigWindow : Window
                 ImGui.Unindent(Theme.Px(10));
             }
 
+            ImGui.Dummy(new Vector2(0, Theme.Px(8)));
+            DrawRollPriority();
+
             ImGui.Unindent(Theme.Px(10));
         }
 
@@ -610,6 +613,128 @@ public class ConfigWindow : Window
         if (Theme.GhostButton("Open blacklist", Theme.Px(new Vector2(160, 30))))
         {
             plugin.StatisticsWindow.IsOpen = true;
+        }
+    }
+
+    /// <summary>
+    /// The kinds of item the roll window lists first. Rows are dragged up or down like the currencies,
+    /// with buttons for the same moves; categories are added from a menu and removed with the cross.
+    /// </summary>
+    private void DrawRollPriority()
+    {
+        var config = configService.Configuration;
+        var order = config.RollPriorityOrder;
+
+        ImGui.AlignTextToFramePadding();
+        ImGui.TextColored(Theme.Text, "Priority items");
+        ImGui.SameLine(0, Theme.Px(6));
+        Theme.HelpMarker("Kinds of item listed first in the roll window, in this order. Items you still have to choose on "
+            + "always stay above results and items waiting on others; the priority sorts within each of those groups.");
+
+        if (order.Count == 0)
+            ImGui.TextColored(Theme.TextFaint, "No priority set: items are listed by when their roll closes.");
+        else
+            ImGui.TextColored(Theme.TextFaint, "Drag a category up or down to reorder it.");
+
+        ImGui.Dummy(new Vector2(0, Theme.Px(2)));
+
+        var width = Math.Min(ImGui.GetContentRegionAvail().X, Theme.Px(380f));
+        var rowHeight = Math.Max(Theme.Px(30f), ImGui.GetTextLineHeight() + Theme.Px(12f));
+        var buttonSize = rowHeight - Theme.Px(6f);
+        var dl = ImGui.GetWindowDrawList();
+
+        (int From, int To)? move = null;
+        var remove = -1;
+
+        for (var i = 0; i < order.Count; i++)
+        {
+            var category = order[i];
+            var rowMin = ImGui.GetCursorScreenPos();
+            var rowMax = rowMin + new Vector2(width, rowHeight);
+            // The buttons on the right sit outside the drag handle, so a click on them never starts a drag.
+            var buttonsWidth = 3 * buttonSize + 2 * Theme.Px(4f) + Theme.Px(6f);
+            var handleWidth = width - buttonsWidth;
+
+            ImGui.PushID($"prio_{category}");
+            ImGui.InvisibleButton("##row", new Vector2(handleWidth, rowHeight));
+            var hovered = ImGui.IsItemHovered();
+            var dragging = ImGui.IsItemActive() && ImGui.IsMouseDragging(ImGuiMouseButton.Left, 3f);
+            if (dragging)
+            {
+                var mouseY = ImGui.GetMousePos().Y;
+                var next = mouseY < rowMin.Y ? i - 1 : mouseY > rowMax.Y ? i + 1 : i;
+                if (next != i && next >= 0 && next < order.Count)
+                    move = (i, next);
+            }
+
+            var bg = dragging ? Theme.U32(Theme.Gold, 0.12f)
+                   : hovered ? Theme.U32(Theme.SurfaceHover, 0.7f)
+                   : Theme.U32(Theme.Surface, 0.6f);
+            dl.AddRectFilled(rowMin, rowMax, bg, Theme.Radius);
+            dl.AddRect(rowMin, rowMax, dragging ? Theme.U32(Theme.Gold, 0.6f) : Theme.U32(Theme.Line), Theme.Radius, ImDrawFlags.None, 1f);
+
+            var textY = rowMin.Y + (rowHeight - ImGui.GetTextLineHeight()) * 0.5f;
+            dl.AddText(new Vector2(rowMin.X + Theme.Px(10f), textY), Theme.U32(Theme.GoldBright), $"{i + 1}.");
+            Theme.ClipText(dl, new Vector2(rowMin.X + Theme.Px(34f), textY), handleWidth - Theme.Px(40f),
+                Services.RollPriority.Label(category), Theme.U32(Theme.Text));
+
+            // IconButton takes its size at 100% and scales it itself.
+            var size = buttonSize / Theme.Px(1f);
+            var buttonY = rowMin.Y + (rowHeight - buttonSize) * 0.5f;
+            ImGui.SetCursorScreenPos(new Vector2(rowMin.X + handleWidth + Theme.Px(6f), buttonY));
+            if (Theme.IconButton("##up", FontAwesomeIcon.ArrowUp, "Move up", size: size) && i > 0)
+                move = (i, i - 1);
+            ImGui.SameLine(0, Theme.Px(4f));
+            if (Theme.IconButton("##down", FontAwesomeIcon.ArrowDown, "Move down", size: size) && i < order.Count - 1)
+                move = (i, i + 1);
+            ImGui.SameLine(0, Theme.Px(4f));
+            if (Theme.IconButton("##remove", FontAwesomeIcon.Times, "Remove", Theme.Bad, size: size))
+                remove = i;
+
+            ImGui.SetCursorScreenPos(new Vector2(rowMin.X, rowMax.Y + Theme.Px(4f)));
+            ImGui.PopID();
+        }
+
+        if (move is { } m)
+        {
+            (order[m.From], order[m.To]) = (order[m.To], order[m.From]);
+            configService.Save();
+        }
+        else if (remove >= 0)
+        {
+            order.RemoveAt(remove);
+            configService.Save();
+        }
+
+        var missing = Services.RollPriority.All.Where(c => !order.Contains(c)).ToList();
+        if (missing.Count > 0)
+        {
+            if (Theme.GhostButton("Add category", Theme.Px(new Vector2(150, 28))))
+                ImGui.OpenPopup("##AddRollPriority");
+
+            if (ImGui.BeginPopup("##AddRollPriority"))
+            {
+                foreach (var category in missing)
+                {
+                    if (ImGui.MenuItem(Services.RollPriority.Label(category)))
+                    {
+                        order.Add(category);
+                        configService.Save();
+                    }
+                }
+                ImGui.EndPopup();
+            }
+        }
+
+        if (order.Count > 0)
+        {
+            if (missing.Count > 0)
+                ImGui.SameLine(0, Theme.Px(10));
+            if (Theme.GhostButton("Clear", Theme.Px(new Vector2(100, 28))))
+            {
+                order.Clear();
+                configService.Save();
+            }
         }
     }
 

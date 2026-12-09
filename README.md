@@ -10,7 +10,7 @@ A loot tracker for Final Fantasy XIV, built on [Dalamud](https://github.com/goat
 
 [![License](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 ![Dalamud API](https://img.shields.io/badge/Dalamud%20API-15-6FB8E0)
-![Version](https://img.shields.io/badge/version-1.6.6-D6B068)
+![Version](https://img.shields.io/badge/version-1.6.7-D6B068)
 
 ---
 
@@ -70,6 +70,7 @@ A panel appears while rolls are open, with a card for every item on the loot lis
 - **Item details** on hover and **Try On** on right-click, to judge an item by its stats or its look before you choose.
 - **Collectibles you already have**: minions, mounts, orchestrion rolls, Triple Triad cards, emotes, hairstyles and portrait frames show a check if they're already unlocked, or a gold star if they'd be new for you.
 - **Buttons that stay put**: Need, Greed and Pass sit right under the item name, above the rolls, so results coming in never push them away.
+- **Priority items first**: pick the kinds of item you care about most (mounts, orchestrion rolls, minions, Triple Triad cards, barding, emotes and hairstyles, fashion accessories, framer's kits, gear) in **Settings → Tracking → Priority items** and drag them into your order. They're listed first, while items you still have to choose on always stay above the results.
 - **The game's Need/Greed window stays hidden**, so every roll happens in LootView. A button in the panel's header brings it back when you want it, and you can turn this off in **Settings → Tracking**.
 
 Each resolved item leaves the panel on its own after 20 seconds (adjustable in **Settings → Tracking**), and the panel closes when none are left. If you leave the duty before rolls finish, the open items wind down the same way. You can turn the panel off entirely in the settings.
@@ -143,7 +144,7 @@ Settings are grouped into sections down the left of the window.
 | Section | What's in it |
 | --- | --- |
 | **General** | Open on login, open when a duty starts, show only your loot, how many items the list keeps (10–200), currency drawer, the side it opens on or currencies on their own, loot jar and jar on its own, ticker, server info bar button, market price estimates |
-| **Tracking** | Track party loot, show the Need/Greed roll window, how long results stay on screen, Need/Greed/Pass buttons, hide the game's Need/Greed window |
+| **Tracking** | Track party loot, show the Need/Greed roll window, how long results stay on screen, Need/Greed/Pass buttons, hide the game's Need/Greed window, priority items |
 | **Appearance** | Lock position and size, loot window scale (60–140%), background opacity |
 | **Effects** | Item tooltips, marks on collectibles you already have, particle effects and their intensity, commendation banner and its size |
 | **History** | Keep a permanent history, auto-save every 5 minutes, save to history when clearing the list |
@@ -186,6 +187,8 @@ changing it, so the two files stay in step.
 ## Release notes
 
 The plugin shows what's new the first time you log in after an update, and you can reopen it any time from **Settings → About → What's new**.
+
+**1.6.7** lets you choose which kinds of item come first in the roll window, such as mounts and orchestrion rolls, in your own order.
 
 **1.6.6** lets the currencies stand on their own as a small HUD you can move, resize, lock and make see-through, and lets you reorder and hide currencies.
 

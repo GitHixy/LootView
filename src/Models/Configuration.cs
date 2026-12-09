@@ -64,6 +64,11 @@ public class Configuration
     /// <summary>A soft chime when an item goes to someone else; the game only sounds your own wins.</summary>
     public bool ChimeOnLostRoll { get; set; } = true;
     public float ChimeVolume { get; set; } = 0.6f;
+    /// <summary>
+    /// Kinds of item the roll window lists first, in the player's order. Applies within each of its
+    /// groups (to choose on, results, waiting on others), never across them.
+    /// </summary>
+    public List<Services.RollPriorityCategory> RollPriorityOrder { get; set; } = new();
     public bool ShowDtrBar { get; set; } = true; // Show button in server info bar
 
     // Visual Effects

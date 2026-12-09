@@ -115,12 +115,18 @@ public class RollWindow : Window
 
     /// <summary>
     /// What still needs your choice comes first, the one closing soonest on top; then the results,
-    /// newest first; then the items you've already chosen on, waiting for everyone else.
+    /// newest first; then the items you've already chosen on, waiting for everyone else. Within each
+    /// group, the kinds of item the player put in their priority list come first, in that list's order.
     /// </summary>
-    private List<Services.RollInfo> DesiredOrder(IEnumerable<Services.RollInfo> rolls) => rolls
-        .OrderBy(r => AwaitsYou(r) ? 0 : r.IsFinished ? 1 : 2)
-        .ThenBy(r => r.IsFinished ? -(r.FinishedAt?.Ticks ?? 0) : r.Deadline.Ticks)
-        .ToList();
+    private List<Services.RollInfo> DesiredOrder(IEnumerable<Services.RollInfo> rolls)
+    {
+        var priority = plugin.ConfigService.Configuration.RollPriorityOrder;
+        return rolls
+            .OrderBy(r => AwaitsYou(r) ? 0 : r.IsFinished ? 1 : 2)
+            .ThenBy(r => Services.RollPriority.Rank(r.ItemId, priority))
+            .ThenBy(r => r.IsFinished ? -(r.FinishedAt?.Ticks ?? 0) : r.Deadline.Ticks)
+            .ToList();
+    }
 
     private bool AwaitsYou(Services.RollInfo roll)
         => !roll.IsFinished && !Services.LootTrackingService.IsRollPending(roll) && OptionsFor(roll, previewRolls.Contains(roll)).Any;
@@ -185,8 +191,8 @@ public class RollWindow : Window
     }
 
     /// <summary>
-    /// Opens the window on three sample items: one open and weekly-limited with your buttons, one open
-    /// and about to time out, and one just won. Real rolls in progress stay where they are.
+    /// Opens the window on four sample items: one open and weekly-limited with your buttons, one open
+    /// and about to time out, a mount open the longest, and one just won. Real rolls in progress stay where they are.
     /// </summary>
     public void ShowPreview()
     {
@@ -213,7 +219,12 @@ public class RollWindow : Window
         won.FinishedAt = now;
         won.CloseReason = Services.RollCloseReason.Finished;
 
-        previewRolls.AddRange([open, closing, won]);
+        // A mount still open the longest, so it sits last among the items to choose on until the
+        // player puts mounts in their priority list, and then it moves to the top.
+        var mount = NewPreviewRoll(PickPreviewMount(), now, 150);
+        mount.PlayerRolls[PreviewParty[2]] = (Services.RollKind.Decided, 0);
+
+        previewRolls.AddRange([open, closing, mount, won]);
         IsOpen = true;
         Plugin.Log.Debug("Roll window preview opened");
     }
@@ -257,6 +268,28 @@ public class RollWindow : Window
             picks.Add((0, $"Sample Item {picks.Count + 1}", 0, 3));
 
         return picks;
+    }
+
+    /// <summary>A real mount from the game data, to show the priority list at work.</summary>
+    private (uint Id, string Name, uint Icon, uint Rarity) PickPreviewMount()
+    {
+        try
+        {
+            var mounts = Plugin.DataManager.GetExcelSheet<Lumina.Excel.Sheets.Item>()
+                .Where(i => i.Icon != 0 && !i.Name.IsEmpty && Services.RollPriority.Classify(i) == Services.RollPriorityCategory.Mount)
+                .ToList();
+            if (mounts.Count > 0)
+            {
+                var item = mounts[random.Next(mounts.Count)];
+                return (item.RowId, item.Name.ExtractText(), item.Icon, item.Rarity);
+            }
+        }
+        catch (Exception ex)
+        {
+            Plugin.Log.Warning(ex, "Could not pick a mount for the roll window preview");
+        }
+
+        return (0, "Sample Mount", 0, 1);
     }
 
     /// <summary>Everyone in the made-up party, you included.</summary>
