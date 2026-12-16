@@ -569,8 +569,14 @@ public class RollWindow : Window
         var atStake = weekly && actionBar && !preview ? plugin.LootTracker.OtherWeeklyRolls(rollInfo) : [];
         var stakeRow = atStake.Count > 0 ? RowHeight : 0;
 
+        // A Unique item you already carry can't be rolled on: the game rejects Need and Greed.
+        var ownedUnique = !finished && UniqueItems.AlreadyOwned(rollInfo.ItemId);
+        var uniqueRow = ownedUnique ? RowHeight : 0;
+        if (ownedUnique)
+            stakeRow = 0;
+
         var headerHeight = CardHeaderHeight;
-        var cardHeight = headerHeight + rowsHeight + stakeRow + (actionBar ? ActionBarHeight : 0) + (finished ? 0 : TimerBarHeight + Theme.Px(6f)) + Theme.Px(5f);
+        var cardHeight = headerHeight + rowsHeight + stakeRow + uniqueRow + (actionBar ? ActionBarHeight : 0) + (finished ? 0 : TimerBarHeight + Theme.Px(6f)) + Theme.Px(5f);
 
         var max = new Vector2(origin.X + width, origin.Y + cardHeight);
 
@@ -680,13 +686,27 @@ public class RollWindow : Window
                 Theme.Tooltip(WeeklyLimitNote);
         }
 
+        if (ownedUnique)
+        {
+            ImGui.SameLine(0, Theme.Px(6));
+            Theme.Badge("Unique", Theme.Warn);
+            if (ImGui.IsItemHovered())
+                Theme.Tooltip(UniqueItems.OwnedNote);
+        }
+
         // Need / Greed / Pass sit right under the name, above the rolls: rows keep arriving
         // while you decide, and in a 24-player alliance they used to push the buttons away
         // from the cursor.
         var rowY = origin.Y + headerHeight;
-        if (stakeRow > 0)
+        if (uniqueRow > 0)
         {
-            DrawStakeRow(dl, new Vector2(origin.X, rowY), width, atStake);
+            DrawWarningRow(dl, new Vector2(origin.X, rowY), width, "You already have this Unique item", UniqueItems.OwnedNote);
+            rowY += uniqueRow;
+        }
+        else if (stakeRow > 0)
+        {
+            DrawWarningRow(dl, new Vector2(origin.X, rowY), width,
+                $"Also rolling on {string.Join(", ", atStake.Select(r => r.ItemName))}", StakeNote(atStake));
             rowY += stakeRow;
         }
 
@@ -1202,10 +1222,10 @@ public class RollWindow : Window
         "uses it up: the others go to someone else until the weekly reset.";
 
     /// <summary>
-    /// The warning above the buttons when you've already rolled on other weekly-limited items:
-    /// whichever of them you win first, you lose the rest.
+    /// A warning above the buttons: a Unique item you already have, or other weekly-limited items
+    /// you've rolled on, of which you keep only the first you win.
     /// </summary>
-    private static void DrawStakeRow(ImDrawListPtr dl, Vector2 origin, float width, List<Services.RollInfo> atStake)
+    private static void DrawWarningRow(ImDrawListPtr dl, Vector2 origin, float width, string text, string tooltip)
     {
         var min = new Vector2(origin.X + Theme.Px(12f), origin.Y + 1f);
         var max = new Vector2(origin.X + width - Theme.Px(12f), origin.Y + RowHeight - 2f);
@@ -1218,14 +1238,12 @@ public class RollWindow : Window
                 FontAwesomeIcon.ExclamationTriangle.ToIconString());
         }
 
-        var names = string.Join(", ", atStake.Select(r => r.ItemName));
-        Theme.ClipText(dl, new Vector2(origin.X + Theme.Px(40f), textY), width - Theme.Px(58f),
-            $"Also rolling on {names}", Theme.U32(Theme.Warn));
+        Theme.ClipText(dl, new Vector2(origin.X + Theme.Px(40f), textY), width - Theme.Px(58f), text, Theme.U32(Theme.Warn));
 
         ImGui.SetCursorScreenPos(min);
         ImGui.Dummy(max - min);
         if (ImGui.IsItemHovered())
-            Theme.Tooltip(StakeNote(atStake));
+            Theme.Tooltip(tooltip);
     }
 
     private static string StakeNote(List<Services.RollInfo> atStake)
@@ -1262,7 +1280,9 @@ public class RollWindow : Window
         (Services.RollChoice Choice, FontAwesomeIcon Icon, bool Allowed, Vector4 Color, string? Blocked)[] buttons =
         [
             (Services.RollChoice.Need, FontAwesomeIcon.Dice, options.CanNeed, Theme.Good, options.NeedBlockedReason),
-            (Services.RollChoice.Greed, FontAwesomeIcon.Coins, options.CanGreed, Theme.Crystal, "You can only pass on this item."),
+            (Services.RollChoice.Greed, FontAwesomeIcon.Coins, options.CanGreed, Theme.Crystal,
+                options.NeedBlockedReason == Services.LootTrackingService.UniqueOwnedReason
+                    ? options.NeedBlockedReason : "You can only pass on this item."),
             (Services.RollChoice.Pass, FontAwesomeIcon.Times, options.CanPass, Theme.Bad, null),
         ];
 

@@ -28,6 +28,13 @@ public static class Changelog
 {
     public static readonly Release[] Releases =
     [
+        new("1.6.8", "Unique items you already have",
+        [
+            new(NoteKind.Fixed, "When the game offers you a Unique item you already have in your inventory, armoury chest "
+                                + "or equipped gear, the roll window now says so with a Unique badge and a warning, and "
+                                + "greys out Need and Greed, which the game would reject. Pass still works."),
+        ]),
+
         new("1.6.7", "Priority items in the roll window",
         [
             new(NoteKind.Added, "Choose which kinds of item come first in the roll window: mounts, orchestrion rolls, minions, "

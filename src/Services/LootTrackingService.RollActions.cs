@@ -86,6 +86,11 @@ public partial class LootTrackingService
 
         var greedOnlyDuty = item.LootMode is LootMode.GreedOnly or LootMode.LootMasterGreedOnly;
 
+        // The game offers the buttons, then rejects the roll: only Pass would go through.
+        if (item.LootMode != LootMode.Unavailable && item.RollState is RollState.UpToNeed or RollState.UpToGreed &&
+            UI.UniqueItems.AlreadyOwned(roll.ItemId))
+            return new(false, false, true, UniqueOwnedReason);
+
         return (item.LootMode, item.RollState) switch
         {
             (LootMode.Unavailable, _) => default,
@@ -96,6 +101,8 @@ public partial class LootTrackingService
             _ => default,
         };
     }
+
+    public const string UniqueOwnedReason = "You already have this Unique item, so the game won't let you roll on it.";
 
     /// <summary>Whether a click on this item is still waiting for the game to confirm it.</summary>
     public static bool IsRollPending(RollInfo roll)

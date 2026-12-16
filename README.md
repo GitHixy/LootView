@@ -10,7 +10,7 @@ A loot tracker for Final Fantasy XIV, built on [Dalamud](https://github.com/goat
 
 [![License](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 ![Dalamud API](https://img.shields.io/badge/Dalamud%20API-15-6FB8E0)
-![Version](https://img.shields.io/badge/version-1.6.7-D6B068)
+![Version](https://img.shields.io/badge/version-1.6.8-D6B068)
 
 ---
 
@@ -70,6 +70,7 @@ A panel appears while rolls are open, with a card for every item on the loot lis
 - **Item details** on hover and **Try On** on right-click, to judge an item by its stats or its look before you choose.
 - **Collectibles you already have**: minions, mounts, orchestrion rolls, Triple Triad cards, emotes, hairstyles and portrait frames show a check if they're already unlocked, or a gold star if they'd be new for you.
 - **Buttons that stay put**: Need, Greed and Pass sit right under the item name, above the rolls, so results coming in never push them away.
+- **Unique items you already have**: when the game offers you a Unique item that's already in your inventory, armoury chest or equipped gear, the card says so and only Pass is offered, since the game would reject a Need or Greed.
 - **Priority items first**: pick the kinds of item you care about most (mounts, orchestrion rolls, minions, Triple Triad cards, barding, emotes and hairstyles, fashion accessories, framer's kits, gear) in **Settings → Tracking → Priority items** and drag them into your order. They're listed first, while items you still have to choose on always stay above the results.
 - **The game's Need/Greed window stays hidden**, so every roll happens in LootView. A button in the panel's header brings it back when you want it, and you can turn this off in **Settings → Tracking**.
 
@@ -187,6 +188,8 @@ changing it, so the two files stay in step.
 ## Release notes
 
 The plugin shows what's new the first time you log in after an update, and you can reopen it any time from **Settings → About → What's new**.
+
+**1.6.8** warns you in the roll window when an item is Unique and you already have one, instead of letting a Need or Greed fail.
 
 **1.6.7** lets you choose which kinds of item come first in the roll window, such as mounts and orchestrion rolls, in your own order.
 
